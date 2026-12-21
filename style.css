@@ -1,0 +1,105 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+    font-variant-ligatures: none !important;
+    font-feature-settings: "liga" 0, "calt" 0 !important;
+}
+body {
+    margin: 0;
+    background: #1B150E;
+    color: #FEF3C7;
+    font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+.nobu-hud {
+    position: sticky; top: 0; z-index: 30;
+    background: #3B2E1E; border-bottom: 3px solid #D9B36C; padding: 8px 12px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+}
+.nobu-date { font-weight: 900; color: #FEF3C7; font-size: 0.98rem; letter-spacing: 0.03em; }
+.nobu-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nobu-turn { background: #78350F; color: #FDE68A; border: 1.5px solid #D9B36C; border-radius: 6px; padding: 4px 10px; font-family: Consolas, monospace; font-weight: 900; font-size: 0.76rem; }
+.nobu-btn { background: #5C4426; color: #FEF3C7; border: 2px solid #D9B36C; border-radius: 6px; padding: 6px 12px; font-weight: 900; font-size: 0.8rem; cursor: pointer; }
+.nobu-btn.primary { background: #B45309; color: #FFFFFF; border-color: #FDE68A; }
+.nobu-pulse { animation: nobuRing 1.8s infinite; }
+@keyframes nobuRing {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0.72); }
+    50% { box-shadow: 0 0 0 8px rgba(253, 230, 138, 0); }
+}
+.app-main { max-width: 1040px; margin: 14px auto; padding: 0 12px 72px; }
+.screen { display: none; }
+.screen.active { display: block; }
+.nobu-wrap { display: grid; grid-template-columns: minmax(min(220px, 100%), 245px) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 760px) { .nobu-wrap { grid-template-columns: minmax(0, 1fr); } }
+.nobu-side { display: grid; gap: 10px; min-width: 0; }
+.nobu-lord { background: #2B2115; border: 2.5px solid #D9B36C; border-radius: 8px; padding: 9px; display: flex; gap: 9px; align-items: center; }
+.nobu-lord.enemy { border-color: #EF4444; }
+.nobu-lord canvas { image-rendering: pixelated; border: 2px solid #FDE68A; border-radius: 6px; background: #1C1917; flex-shrink: 0; }
+.nobu-res { flex: 1; min-width: 0; font-size: 0.75rem; color: #FEF3C7; line-height: 1.45; }
+.nobu-bar { height: 7px; background: #1C1917; border-radius: 999px; overflow: hidden; margin: 2px 0 4px; border: 1px solid #78716C; }
+.nobu-fill.food { height: 100%; background: #22C55E; transition: width 0.2s; }
+.nobu-fill.gold { height: 100%; background: #FACC15; transition: width 0.2s; }
+.nobu-fill.over { background: #EF4444 !important; }
+.pow-lbl { margin-top: 4px; font-size: 0.82rem; color: #FDE68A; }
+.nobu-main { background: #2B2115; border: 2.5px solid #D9B36C; border-radius: 10px; padding: 14px; color: #FEF3C7; min-width: 0; }
+.nobu-sub { color: #FDE68A; font-family: Consolas, monospace; font-size: 0.72rem; font-weight: 900; }
+.nobu-main h1 { margin: 4px 0 6px; color: #FDE68A; font-size: clamp(1.15rem, 3vw, 1.45rem); line-height: 1.25; }
+.sub-h { font-size: 0.8em; color: #FEF3C7; }
+.nobu-main h2 { margin: 0; color: #FDE68A; font-size: 1.06rem; }
+.nobu-lead { margin: 0 0 10px; font-size: 0.85rem; color: #E7E5E4; }
+.nobu-main canvas { max-width: 100%; height: auto; display: block; border: 2px solid #A16207; border-radius: 6px; background: #1C2E1A; margin-bottom: 10px; }
+.nobu-mutter { background: #3F2F1B; border: 1.5px solid #D9B36C; border-radius: 6px; padding: 8px 10px; font-size: 0.83rem; margin-bottom: 10px; }
+.nobu-mutter.mini { font-size: 0.8rem; margin: 8px 0 0; }
+.nobu-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* タブ＆ステージ */
+.st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+@media (max-width: 620px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.st-tab { background: #2B2115; color: #FEF3C7; border: 2px solid #A16207; border-radius: 6px; padding: 8px 6px; font-weight: 900; font-size: 0.77rem; cursor: pointer; }
+.st-tab.active { background: #B45309; border-color: #FDE68A; color: #FFF; }
+.st-tab.done { border-color: #22C55E; color: #86EFAC; }
+.stage-pane { display: none; }
+.stage-pane.active { display: block; }
+.stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.st-badge { background: #1C1917; color: #FDE68A; border: 1.5px solid #A16207; border-radius: 999px; padding: 3px 10px; font-size: 0.73rem; font-weight: 900; }
+.st-badge.ok { background: #14532D; color: #86EFAC; border-color: #22C55E; }
+.guide-bar { background: #3B2C18; border-left: 4px solid #FACC15; border-radius: 4px; padding: 8px 10px; font-size: 0.8rem; margin-bottom: 10px; }
+/* S1 部隊編成 */
+.unit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.unit-card { background: #1F1810; border: 1.5px solid #D9B36C; border-radius: 8px; padding: 8px; text-align: center; }
+.unit-card strong { display: block; color: #FDE68A; font-size: 0.88rem; }
+.unit-card small { display: block; color: #D6D3C4; font-size: 0.72rem; margin: 2px 0 6px; }
+.unit-ctrl { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.unit-ctrl button { width: 30px; height: 28px; background: #5C4426; color: #FFF; border: 1.5px solid #D9B36C; border-radius: 5px; font-weight: 900; cursor: pointer; }
+.unit-ctrl span { font-family: Consolas, monospace; font-size: 1.05rem; font-weight: 900; color: #FDE68A; min-width: 18px; }
+/* S2 / S3 */
+.sim-stats { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.84rem; margin-bottom: 8px; }
+.sim-stats strong { color: #FACC15; font-family: Consolas, monospace; }
+.visual-box { background: #1C160F; border: 1.5px solid #D9B36C; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
+.visual-box svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.check-grid { display: grid; gap: 8px; margin-top: 8px; }
+.chk-card { background: #1F1810; border: 1.5px solid #A16207; border-radius: 8px; padding: 9px 10px; font-size: 0.82rem; }
+.chk-card.ok { border-color: #22C55E; }
+.opts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 6px; margin-top: 6px; }
+.opt-btn { background: #3B2E1E; color: #FEF3C7; border: 1.5px solid #D9B36C; border-radius: 6px; padding: 7px 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer; text-align: left; }
+.opt-btn.correct { background: #14532D; border-color: #22C55E; color: #DCFCE7; }
+.opt-btn.wrong { background: #7F1D1D; border-color: #EF4444; color: #FEE2E2; }
+/* S4 演習 */
+.quiz-card { background: #1F1810; border: 2px solid #D9B36C; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.quiz-qtitle { color: #FDE68A; font-weight: 900; font-size: 0.85rem; margin-bottom: 4px; }
+.quiz-qtext { font-size: 0.85rem; margin-bottom: 8px; line-height: 1.5; }
+.quiz-visual { background: #14100B; border: 1px solid #78716C; border-radius: 6px; padding: 6px; margin-bottom: 8px; }
+.quiz-visual svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.quiz-opts { display: grid; gap: 6px; }
+.quiz-opt-row { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 6px; }
+.quiz-opt-row.elim .opt-btn { text-decoration: line-through; opacity: 0.42; }
+.quiz-elim-btn { background: #3B2E1E; color: #FEF3C7; border: 1.5px solid #A16207; border-radius: 6px; cursor: pointer; font-size: 0.86rem; padding: 0; }
+.quiz-elim-btn.active { background: #7F1D1D; border-color: #EF4444; }
+.quiz-exp { margin-top: 8px; background: #1F2E1A; border-left: 4px solid #22C55E; border-radius: 4px; padding: 7px 10px; font-size: 0.79rem; display: none; }
+.quiz-exp.show { display: block; }
+/* 共通 */
+.stage-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.clear-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.c-stat { background: #1F1810; border: 2px solid #D9B36C; border-radius: 8px; padding: 10px; text-align: center; }
+.c-stat span { display: block; font-size: 0.72rem; color: #D6D3C4; font-weight: 800; }
+.c-stat strong { font-size: 1.25rem; color: #FDE68A; font-family: Consolas, monospace; }
+code { background: #14100B; color: #FDE68A; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.88em; }

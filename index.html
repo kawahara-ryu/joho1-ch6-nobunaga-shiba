@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>のぶなが柴の野望 〜モデル化と資源最適化の合戦〜</title>
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="nobu-hud">
+        <div class="nobu-date">5日 1560年 春 情報合戦（第6章）</div>
+        <div class="nobu-tools">
+            <span class="nobu-turn" id="nobu-turn">TURN 1/4</span>
+            <button type="button" class="nobu-btn" onclick="toraModal.open()">📘 軍略書</button>
+            <button type="button" id="btn-audio" class="nobu-btn" onclick="toggleAudio()">🔇 OFF</button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <!-- タイトル画面 -->
+        <section id="screen-title" class="screen active">
+            <div class="nobu-wrap">
+                <aside class="nobu-side">
+                    <div class="nobu-lord">
+                        <canvas id="nobu-p1-cv" width="56" height="56"></canvas>
+                        <div class="nobu-res">
+                            <strong>拒否柴大名</strong>
+                            <div>兵糧 <span id="t-food-1">11</span> / 12</div>
+                            <div class="nobu-bar"><div class="nobu-fill food" style="width:92%;"></div></div>
+                            <div>金 <span id="t-gold-1">13</span> / 14</div>
+                            <div class="nobu-bar"><div class="nobu-fill gold" style="width:93%;"></div></div>
+                        </div>
+                    </div>
+                    <div class="nobu-lord enemy">
+                        <canvas id="nobu-p2-cv" width="56" height="56"></canvas>
+                        <div class="nobu-res">
+                            <strong>チルペンギン将</strong>
+                            <div>兵糧 <span>10</span> / 12</div>
+                            <div class="nobu-bar"><div class="nobu-fill food" style="width:83%;"></div></div>
+                            <div>金 <span>12</span> / 14</div>
+                            <div class="nobu-bar"><div class="nobu-fill gold" style="width:86%;"></div></div>
+                        </div>
+                    </div>
+                </aside>
+                <div class="nobu-main">
+                    <div class="nobu-sub">情報I・第6章 HEX WAR MODELING & OPTIMIZATION</div>
+                    <h1>のぶなが柴の野望<br><span class="sub-h">モデル化と資源最適化の合戦</span></h1>
+                    <p class="nobu-lead">兵糧と金の2制約下で最大戦力を組み、乱数シミュレーションとモデルの誤差検証を制覇せよ！</p>
+                    <canvas id="nobu-title-cv" width="500" height="270"></canvas>
+                    <div class="nobu-mutter"><strong>拒否柴大名：</strong>「合戦も散歩も拒否したいワン…でも兵糧12・金14以内で最大戦力出してさっさと寝るワン…」</div>
+                    <div class="nobu-actions">
+                        <button type="button" id="btn-start" class="nobu-btn primary nobu-pulse" onclick="startApp()">▶ 出陣する</button>
+                        <button type="button" class="nobu-btn" onclick="toraModal.open()">📘 軍略書（図解）</button>
+                        <button type="button" class="nobu-btn" onclick="startAtStage(4)">📝 共通テスト演習(6問)</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- プレイ画面 -->
+        <section id="screen-play" class="screen">
+            <nav class="st-tabs" aria-label="合戦フェイズ">
+                <button type="button" class="st-tab active" data-st="1" onclick="switchStage(1)">S1 線形計画合戦</button>
+                <button type="button" class="st-tab" data-st="2" onclick="switchStage(2)">S2 乱数シミュ</button>
+                <button type="button" class="st-tab" data-st="3" onclick="switchStage(3)">S3 モデル誤差</button>
+                <button type="button" class="st-tab" data-st="4" onclick="switchStage(4)">S4 共テ演習(6問)</button>
+            </nav>
+
+            <!-- S1: ヘックス合戦 × 線形計画 -->
+            <div id="stage-1" class="stage-pane active">
+                <div class="nobu-wrap">
+                    <aside class="nobu-side">
+                        <div class="nobu-lord">
+                            <canvas id="nobu-s1-p1" width="52" height="52"></canvas>
+                            <div class="nobu-res">
+                                <strong>拒否柴軍</strong>
+                                <div>兵糧 <span id="s1-food">0</span> / 12</div>
+                                <div class="nobu-bar"><div class="nobu-fill food" id="bar-food" style="width:0%;"></div></div>
+                                <div>金 <span id="s1-gold">0</span> / 14</div>
+                                <div class="nobu-bar"><div class="nobu-fill gold" id="bar-gold" style="width:0%;"></div></div>
+                                <div class="pow-lbl">総戦力 <strong id="s1-pow">0</strong></div>
+                            </div>
+                        </div>
+                        <div class="nobu-lord enemy">
+                            <canvas id="nobu-s1-p2" width="52" height="52"></canvas>
+                            <div class="nobu-res">
+                                <strong>敵：チルペンギン</strong>
+                                <div>目標戦力 <strong>32以上</strong></div>
+                                <div style="color:#FDE68A;font-size:0.71rem;">真の最適解: <strong>34</strong></div>
+                            </div>
+                        </div>
+                    </aside>
+                    <div class="nobu-main">
+                        <div class="stage-head">
+                            <h2>🏯 S1：兵糧≦12 ＆ 金≦14 の最適編成</h2>
+                            <span class="st-badge" id="badge-s1">未クリア</span>
+                        </div>
+                        <div class="guide-bar">
+                            <strong>作戦目標：</strong><code>兵糧 ≦ 12</code> かつ <code>金 ≦ 14</code> を守りつつ、総戦力 <strong>32以上</strong>（理論最大 <strong>34</strong>）で出陣せよ！（ヒント：足軽4＋騎馬0＋鉄砲3＝34）
+                        </div>
+                        <canvas id="nobu-cv" width="500" height="230"></canvas>
+                        <div class="unit-grid">
+                            <div class="unit-card">
+                                <strong>🗡️ 足軽隊</strong><small>兵糧2 / 金1 / 戦力4</small>
+                                <div class="unit-ctrl"><button type="button" onclick="chgUnit('a',-1)">−</button><span id="cnt-a">2</span><button type="button" onclick="chgUnit('a',1)">＋</button></div>
+                            </div>
+                            <div class="unit-card">
+                                <strong>🐎 騎馬隊</strong><small>兵糧3 / 金4 / 戦力9</small>
+                                <div class="unit-ctrl"><button type="button" onclick="chgUnit('b',-1)">−</button><span id="cnt-b">1</span><button type="button" onclick="chgUnit('b',1)">＋</button></div>
+                            </div>
+                            <div class="unit-card">
+                                <strong>🔫 鉄砲隊</strong><small>兵糧1 / 金3 / 戦力6</small>
+                                <div class="unit-ctrl"><button type="button" onclick="chgUnit('c',-1)">−</button><span id="cnt-c">2</span><button type="button" onclick="chgUnit('c',1)">＋</button></div>
+                            </div>
+                        </div>
+                        <div class="nobu-actions" style="margin-top:10px;">
+                            <button type="button" id="btn-s1-deploy" class="nobu-btn primary" onclick="deployArmy()">⚔️ 出陣判定</button>
+                            <button type="button" class="nobu-btn" onclick="switchStage(2)">次へ：S2 乱数シミュ ▶</button>
+                        </div>
+                        <div class="nobu-mutter mini" id="s1-msg">部隊を調整して「⚔️ 出陣判定」を押すワン！</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S2: 確率的シミュレーション＆乱数モデル -->
+            <div id="stage-2" class="stage-pane">
+                <div class="nobu-main">
+                    <div class="stage-head">
+                        <h2>🎲 S2：乱数モデル ＆ 勝率収束シミュレーション</h2>
+                        <span class="st-badge" id="badge-s2">未クリア</span>
+                    </div>
+                    <div class="guide-bar">
+                        0以上1未満の乱数 <code>r</code> で <code>勝率60%</code> の合戦を繰り返し試行し、相対度数が理論値 <code>0.60</code> に近づく様子を観察しよう！
+                    </div>
+                    <div class="nobu-actions" style="margin-bottom:10px;">
+                        <button type="button" class="nobu-btn" onclick="runSim(10)">🎲 10回試行</button>
+                        <button type="button" id="btn-sim-100" class="nobu-btn primary" onclick="runSim(100)">🎲 100回試行</button>
+                        <button type="button" class="nobu-btn" onclick="runSim(1000)">🎲 1000回試行</button>
+                        <button type="button" class="nobu-btn" onclick="resetSim()">↺ リセット</button>
+                    </div>
+                    <div class="sim-stats">
+                        <div>累計試行：<strong id="sim-total">0</strong>回</div>
+                        <div>勝利数：<strong id="sim-wins">0</strong>回</div>
+                        <div>実測勝率：<strong id="sim-rate">-</strong>（理論値 <strong>60.0%</strong>）</div>
+                    </div>
+                    <canvas id="sim-cv" width="560" height="200"></canvas>
+                    <div id="s2-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="nobu-btn" onclick="switchStage(1)">◀ S1 線形計画</button>
+                        <button type="button" class="nobu-btn primary" onclick="switchStage(3)">次へ：S3 モデル誤差 ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S3: モデルの単純化と誤差 -->
+            <div id="stage-3" class="stage-pane">
+                <div class="nobu-main">
+                    <div class="stage-head">
+                        <h2>📐 S3：モデルの単純化と現実との誤差</h2>
+                        <span class="st-badge" id="badge-s3">未クリア</span>
+                    </div>
+                    <div class="visual-box">
+                        <svg viewBox="0 0 500 135" width="100%" style="max-width:500px;" role="img" aria-label="現実と単純化モデル比較図">
+                            <rect x="14" y="16" width="142" height="102" rx="8" fill="#3F2F1B" stroke="#D9B36C" stroke-width="2"/>
+                            <text x="85" y="42" fill="#FDE68A" font-size="12" font-weight="bold" text-anchor="middle">現実の戦況</text>
+                            <text x="85" y="64" fill="#E7E5E4" font-size="10" text-anchor="middle">天候・地形・士気</text>
+                            <text x="85" y="80" fill="#E7E5E4" font-size="10" text-anchor="middle">疲労・風向・道路幅</text>
+                            <text x="85" y="96" fill="#93C5FD" font-size="10" text-anchor="middle">情報量：膨大</text>
+                            <text x="176" y="70" fill="#FACC15" font-size="18" font-weight="bold" text-anchor="middle">→</text>
+                            <rect x="196" y="16" width="136" height="102" rx="8" fill="#1E3A5F" stroke="#38BDF8" stroke-width="2"/>
+                            <text x="264" y="42" fill="#67E8F9" font-size="12" font-weight="bold" text-anchor="middle">モデル化（単純化）</text>
+                            <text x="264" y="66" fill="#E7E5E4" font-size="10" text-anchor="middle">重要要素だけ抜粋</text>
+                            <text x="264" y="82" fill="#E7E5E4" font-size="10" text-anchor="middle">兵糧・金・戦力に絞る</text>
+                            <text x="352" y="70" fill="#FACC15" font-size="18" font-weight="bold" text-anchor="middle">→</text>
+                            <rect x="372" y="16" width="114" height="102" rx="8" fill="#14532D" stroke="#22C55E" stroke-width="2"/>
+                            <text x="429" y="42" fill="#86EFAC" font-size="12" font-weight="bold" text-anchor="middle">結果＋誤差</text>
+                            <text x="429" y="66" fill="#E7E5E4" font-size="10" text-anchor="middle">予測と実績を比べ</text>
+                            <text x="429" y="82" fill="#E7E5E4" font-size="10" text-anchor="middle">モデルを改善！</text>
+                        </svg>
+                    </div>
+                    <div id="s3-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="nobu-btn" onclick="switchStage(2)">◀ S2 乱数シミュ</button>
+                        <button type="button" class="nobu-btn primary" onclick="switchStage(4)">次へ：S4 共テ演習(6問) ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S4: 共通テスト実戦演習 -->
+            <div id="stage-4" class="stage-pane">
+                <div class="nobu-main">
+                    <div class="stage-head">
+                        <h2>📝 S4：共通テスト実戦演習（全6問・図解＆消去法）</h2>
+                        <span class="st-badge" id="badge-s4">0 / 6 問</span>
+                    </div>
+                    <p class="nobu-lead">全問に中立SVG図解を直下配置。怪しい選択肢は右の <code>✂️</code> ボタンで消去法！</p>
+                    <div id="quiz-list"></div>
+                    <div id="quiz-summary" class="nobu-mutter mini" style="margin-top:10px;">全6問に解答すると結果が出るワン！</div>
+                    <div class="stage-footer">
+                        <button type="button" class="nobu-btn" onclick="switchStage(3)">◀ S3 モデル誤差</button>
+                        <button type="button" id="btn-finish-game" class="nobu-btn primary" onclick="showClear()">🏆 天下統一＆あいことば</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- クリア画面 -->
+        <section id="screen-clear" class="screen">
+            <div class="nobu-main">
+                <h2>🏆 天下布武達成！！</h2>
+                <div class="clear-stats">
+                    <div class="c-stat"><span>クリア工程</span><strong id="clear-stages">0/4</strong></div>
+                    <div class="c-stat"><span>共テ演習</span><strong id="clear-quiz">0/6</strong></div>
+                    <div class="c-stat"><span>軍略ランク</span><strong id="clear-rank">B</strong></div>
+                </div>
+                <div class="nobu-mutter"><strong>拒否柴大名：</strong>「天下統一できたワン…もう今日は城の縁側で14時間めり込んで寝るワン…」</div>
+                <div id="passcode-slot"></div>
+                <div class="nobu-actions" style="margin-top:12px;">
+                    <button type="button" class="nobu-btn primary" onclick="switchStage(4); showScreen('screen-play');">📝 演習を見直す</button>
+                    <button type="button" class="nobu-btn" onclick="restartApp()">🔁 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./main.js"></script>
+</body>
+</html>
