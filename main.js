@@ -115,7 +115,9 @@ function getArmyStats() {
     return { food, gold, pow };
 }
 
-function drawHexMap(canvasId, bluePow, h) {
+let clashTimer = null;
+
+function drawHexMap(canvasId, bluePow, h, clash = null) {
     const cv = document.getElementById(canvasId);
     if (!cv) return;
     const ctx = cv.getContext('2d');
@@ -133,10 +135,45 @@ function drawHexMap(canvasId, bluePow, h) {
             ctx.fillText(terr === 0 ? '平地' : terr === 1 ? '森' : terr === 2 ? '街道' : '山', ox + 5, oy + 14);
         }
     }
-    ctx.fillStyle = '#2563EB'; ctx.fillRect(36, 74, 34, 24);
-    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 12px Consolas'; ctx.fillText(String(bluePow), 43, 91);
-    ctx.fillStyle = '#DC2626'; ctx.fillRect(384, 114, 34, 24);
-    ctx.fillStyle = '#FFFFFF'; ctx.fillText('31', 391, 131);
+    const bx = clash ? clash.blueX : 36;
+    const rx = clash ? clash.redX : 384;
+    const bNum = clash ? clash.blueNum : bluePow;
+    const rNum = clash ? clash.redNum : 31;
+    const cy = Math.round(h * 0.42);
+    if (window.LegoPixelWorld) {
+        window.LegoPixelWorld.drawSprite(ctx, 'shiba', bx + 2, cy - 30, 1.8, 0, { mood: 'doya' });
+        window.LegoPixelWorld.drawSprite(ctx, 'penguin', rx + 2, cy - 30, 1.8, 0, { mood: 'kyomu' });
+    }
+    ctx.fillStyle = '#2563EB'; ctx.fillRect(bx, cy, 40, 26);
+    ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2; ctx.strokeRect(bx, cy, 40, 26);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 13px Consolas'; ctx.textAlign = 'center'; ctx.fillText(String(bNum), bx + 20, cy + 18);
+    ctx.fillStyle = '#DC2626'; ctx.fillRect(rx, cy, 40, 26);
+    ctx.strokeStyle = '#FCA5A5'; ctx.lineWidth = 2; ctx.strokeRect(rx, cy, 40, 26);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 13px Consolas'; ctx.fillText(String(rNum), rx + 20, cy + 18);
+    ctx.textAlign = 'left';
+
+    if (clash && clash.spark) {
+        const sx = (bx + 40 + rx) / 2;
+        const sy = cy + 13;
+        ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 3;
+        for (let a = 0; a < 8; a++) {
+            const ang = (Math.PI * 2 * a) / 8 + (clash.step || 0) * 0.35;
+            ctx.beginPath();
+            ctx.moveTo(sx + Math.cos(ang) * 6, sy + Math.sin(ang) * 6);
+            ctx.lineTo(sx + Math.cos(ang) * 24, sy + Math.sin(ang) * 24);
+            ctx.stroke();
+        }
+        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2); ctx.fill();
+    }
+    if (clash && clash.result) {
+        ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(cv.width / 2 - 86, cy + 36, 172, 34);
+        ctx.strokeStyle = clash.result === 'WIN' ? '#4ADE80' : '#F87171'; ctx.lineWidth = 2.5;
+        ctx.strokeRect(cv.width / 2 - 86, cy + 36, 172, 34);
+        ctx.fillStyle = clash.result === 'WIN' ? '#86EFAC' : '#FCA5A5';
+        ctx.font = 'bold 16px Consolas'; ctx.textAlign = 'center';
+        ctx.fillText(clash.result === 'WIN' ? '★ 柴軍 WIN!! ★' : 'LOSE... 再編成ワン', cv.width / 2, cy + 58);
+        ctx.textAlign = 'left';
+    }
 }
 
 function updateArmyUI() {
@@ -161,6 +198,7 @@ function chgUnit(k, d) {
 }
 
 function deployArmy() {
+    if (clashTimer) { clearInterval(clashTimer); clashTimer = null; }
     const { food, gold, pow } = getArmyStats();
     const msg = document.getElementById('s1-msg');
     if (food > 12 || gold > 14) {
@@ -168,7 +206,8 @@ function deployArmy() {
         if (msg) msg.textContent = `❌ 資源オーバーだワン！（兵糧${food}/12, 金${gold}/14）少し減らすワン！`;
         return;
     }
-    if (pow >= 32) {
+    const isWin = pow >= 32;
+    if (isWin) {
         sound.playSuccess();
         clearedStages[1] = true;
         updateProgress();
@@ -179,6 +218,26 @@ function deployArmy() {
         sound.playAlert();
         if (msg) msg.textContent = `惜しいワン！戦力 ${pow} だと32に届かないワン。ヒント：足軽4・騎馬0・鉄砲3！`;
     }
+    let step = 0;
+    const total = 12;
+    const endBlue = isWin ? Math.max(1, pow - 31) : 0;
+    const endRed = isWin ? 0 : Math.max(1, 31 - pow);
+    clashTimer = setInterval(() => {
+        step++;
+        const moveP = Math.min(1, step / 5);
+        const fightP = step > 5 ? (step - 5) / (total - 5) : 0;
+        drawHexMap('nobu-cv', pow, 230, {
+            blueX: Math.round(36 + moveP * 144),
+            redX: Math.round(384 - moveP * 144),
+            blueNum: Math.round(pow - (pow - endBlue) * fightP),
+            redNum: Math.round(31 - (31 - endRed) * fightP),
+            spark: step >= 5 && step < total,
+            step,
+            result: step >= total ? (isWin ? 'WIN' : 'LOSE') : null,
+        });
+        if (step === 5 && sound.playLightOn) sound.playLightOn();
+        if (step >= total) { clearInterval(clashTimer); clashTimer = null; }
+    }, 55);
 }
 
 /* ============================================================
@@ -302,7 +361,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['足軽3・騎馬1・鉄砲2（33）', '足軽4・騎馬0・鉄砲3（34）', '足軽5・騎馬0・鉄砲2（32）', '足軽2・騎馬2・鉄砲1（32）'],
         ans: 1,
-        exp: '足軽4＋騎馬0＋鉄砲3 は兵糧 8+0+3=11≦12、金 4+0+9=13≦14 で戦力 16+0+18=34 が最大です。'
+        exp: '足軽4＋騎馬0＋鉄砲3 は兵糧 8+0+3=11≦12、金 4+0+9=13≦14 で戦力 16+0+18=34 が最大です。',
+        elimReasons: {
+            '足軽3・騎馬1・鉄砲2（33）': '戦力33は条件を満たしますが、まだ戦力を上げられる余地があります。',
+            '足軽5・騎馬0・鉄砲2（32）': '兵糧12・金11で条件内ですが、より高戦力な編成が存在します。',
+            '足軽2・騎馬2・鉄砲1（32）': '兵糧11・金13ですが、騎馬は金消費が重く最大戦力になりません。'
+        }
     },
     {
         title: 'Q2. 乱数変換の整数範囲（2025プレ共テ型）',
@@ -315,7 +379,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['0以上10以下の整数になる', '1以上11以下の整数になる', '1以上10以下の整数になる', '1以上9以下の整数になる'],
         ans: 2,
-        exp: 'int(r × 10) は 0〜9 の整数。それに +1 するので 1以上10以下（1〜10）の整数になります。'
+        exp: 'int(r × 10) は 0〜9 の整数。それに +1 するので 1以上10以下（1〜10）の整数になります。',
+        elimReasons: {
+            '0以上10以下の整数になる': '最後に +1 するため、最小値が 0 にはなりません。',
+            '1以上11以下の整数になる': 'r が 1 未満なので int(r×10) は最大 9 までで 10 は出ません。',
+            '1以上9以下の整数になる': 'int(r×10) の最大値は 9 なので、+1 した結果の上限を見落としています。'
+        }
     },
     {
         title: 'Q3. 徒歩行軍モデル計算（2026進研模試型）',
@@ -327,7 +396,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['信号待ちを除き480秒になる', '信号待ちを除き540秒になる', '信号待ちを除き600秒になる', '信号待ちを除き720秒になる'],
         ans: 1,
-        exp: '18マス × 30秒 = 540秒（9分）です。'
+        exp: '18マス × 30秒 = 540秒（9分）です。',
+        elimReasons: {
+            '信号待ちを除き480秒になる': 'それは 16マス × 30秒 の計算であり、2マス足りません。',
+            '信号待ちを除き600秒になる': 'それは 20マス × 30秒 の計算であり、図の18マスを超えています。',
+            '信号待ちを除き720秒になる': 'それは 24マス × 30秒 か 18×40 の誤算です。'
+        }
     },
     {
         title: 'Q4. 試行回数と相対度数の収束',
@@ -340,7 +414,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['試行が多いほど常に振れ幅が増える', '10回試行で必ず理論確率と一致する', '試行が多いほど理論確率に近づく', '試行回数は結果の安定に影響しない'],
         ans: 2,
-        exp: '試行回数が増えるほど偶然の偏りが平均化され、相対度数は理論確率に近づいていきます。'
+        exp: '試行回数が増えるほど偶然の偏りが平均化され、相対度数は理論確率に近づいていきます。',
+        elimReasons: {
+            '試行が多いほど常に振れ幅が増える': '図の折れ線は右へ行くほど点線付近に収束しており逆です。',
+            '10回試行で必ず理論確率と一致する': '少ない回数では偶然の偏りが大きく、一致しないのが普通です。',
+            '試行回数は結果の安定に影響しない': '図で横軸（回数）が増えるほど上下の振れが明らかに小さくなります。'
+        }
     },
     {
         title: 'Q5. モデル化と単純化の本質（2024進研模試型）',
@@ -354,7 +433,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['細部まで完全に再現しないと使えない', 'モデルと現実の間に誤差は発生しない', '重要な要素を抜き出して単純化する', '一度作ったら検証せずに運用を続ける'],
         ans: 2,
-        exp: '現実の複雑な現象から本質的に重要な要素だけを取り出して単純化するのがモデル化です。'
+        exp: '現実の複雑な現象から本質的に重要な要素だけを取り出して単純化するのがモデル化です。',
+        elimReasons: {
+            '細部まで完全に再現しないと使えない': '不要な細部まで入れると計算も理解も不可能になってしまいます。',
+            'モデルと現実の間に誤差は発生しない': '単純化を伴う以上、モデルと現実の間には必ず誤差が生じます。',
+            '一度作ったら検証せずに運用を続ける': '図の右端に「検証・改善」があるとおり、見直し循環が必須です。'
+        }
     },
     {
         title: 'Q6. モンテカルロ法による円周率推定',
@@ -368,7 +452,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['円周率の推定値は約2.36である', '円周率の推定値は約2.79である', '円周率の推定値は約3.16である', '円周率の推定値は約3.95である'],
         ans: 2,
-        exp: '4 × (79 ÷ 100) = 3.16 となります。打点数を増やすとさらに 3.14 に近づきます。'
+        exp: '4 × (79 ÷ 100) = 3.16 となります。打点数を増やすとさらに 3.14 に近づきます。',
+        elimReasons: {
+            '円周率の推定値は約2.36である': 'それは 3 × (79÷100) に近く、4倍の係数がずれています。',
+            '円周率の推定値は約2.79である': '79 ÷ 100 をそのまま足したような誤算で 4倍 できていません。',
+            '円周率の推定値は約3.95である': '5倍に近い値になっており、四分円の面積比(4倍)と一致しません。'
+        }
     }
 ];
 
@@ -386,6 +475,24 @@ function prepareQuiz() {
         return { ...q, opts: newOpts, ans: slot };
     });
 }
+function runQuizGuide(qi) {
+    const q = quizData[qi];
+    if (!q) return;
+    const wrongs = q.opts.map((_, idx) => idx).filter(idx => idx !== q.ans).slice(0, 2);
+    const lines = wrongs.map(oi => {
+        const row = document.getElementById(`qrow-${qi}-${oi}`);
+        if (row) { row.classList.add('elim'); row.querySelector('.quiz-elim-btn')?.classList.add('active'); }
+        const optText = q.opts[oi];
+        const reason = (q.elimReasons && q.elimReasons[optText]) || '図や定義と矛盾する選択肢です。';
+        return `<div>✂️ <strong>${oi + 1}. ${optText}</strong> を除外：${reason}</div>`;
+    });
+    const box = document.getElementById(`qguide-${qi}`);
+    if (box) {
+        box.innerHTML = '<strong>💡 絞込ガイド（誤答カット＆理由ワン）：</strong>' + lines.join('');
+        box.classList.add('show');
+    }
+    sound.playClick();
+}
 function renderQuiz() {
     const wrap = document.getElementById('quiz-list');
     if (!wrap) return;
@@ -394,6 +501,10 @@ function renderQuiz() {
             <div class="quiz-qtitle">${q.title}</div>
             <div class="quiz-qtext">${q.text}</div>
             <div class="quiz-visual">${q.svg}</div>
+            <div class="quiz-guide-row">
+                <button type="button" class="quiz-guide-btn" data-qi="${qi}" onclick="runQuizGuide(${qi})">💡 絞込ガイド（誤答カット＆理由）</button>
+                <div class="quiz-guide-box" id="qguide-${qi}"></div>
+            </div>
             <div class="quiz-opts">${q.opts.map((opt, oi) => `
                 <div class="quiz-opt-row" id="qrow-${qi}-${oi}">
                     <button type="button" class="opt-btn" onclick="answerQuiz(${qi},${oi},this)">${oi + 1}. ${opt}</button>
