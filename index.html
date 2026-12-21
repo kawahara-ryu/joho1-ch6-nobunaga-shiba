@@ -47,6 +47,7 @@
                 <div class="nobu-main">
                     <div class="nobu-sub">情報I・第6章 HEX WAR MODELING & OPTIMIZATION</div>
                     <h1>のぶなが柴の野望<br><span class="sub-h">モデル化と資源最適化の合戦</span></h1>
+                    <div class="hero-banner-wrap"><img src="./hero_banner.jpg" alt="のぶなが柴の野望 看板イラスト" class="hero-banner-img"></div>
                     <p class="nobu-lead">兵糧と金の2制約下で最大戦力を組み、乱数シミュレーションとモデルの誤差検証を制覇せよ！</p>
                     <canvas id="nobu-title-cv" width="500" height="270"></canvas>
                     <div class="nobu-mutter"><strong>拒否柴大名：</strong>「合戦も散歩も拒否したいワン…でも兵糧12・金14以内で最大戦力出してさっさと寝るワン…」</div>
@@ -210,6 +211,7 @@
         <section id="screen-clear" class="screen">
             <div class="nobu-main">
                 <h2>🏆 天下布武達成！！</h2>
+                <div class="hero-banner-wrap clear-banner"><img src="./hero_banner.jpg" alt="のぶなが柴の野望 モデル化と資源最適化の合戦 クリア記念バナー" class="hero-banner-img"></div>
                 <div class="clear-stats">
                     <div class="c-stat"><span>クリア工程</span><strong id="clear-stages">0/4</strong></div>
                     <div class="c-stat"><span>共テ演習</span><strong id="clear-quiz">0/6</strong></div>
@@ -225,10 +227,13 @@
         </section>
     </main>
 
+    <script>window.LEGO_ENHANCE_CFG = {"bgmTheme": "adventure", "guides": {"stage-1": {"text": "ヘックス盤面で兵力や資源配分を選んで青軍vs赤軍の合戦を動かそう！", "target": "#stage-1 canvas"}, "stage-2": {"text": "モデル化の制約条件・評価指標をチェックして最適解を見つけよう！", "target": "#stage-2 button"}, "stage-3": {"text": "シミュレーション結果の比較に答えて軍資金を活かそう！", "target": "#stage-3 button"}, "stage-4": {"text": "図解付き6問に挑戦！右下の電卓＆忍術バーもいつでも使えるよ！", "target": "#quiz-list"}}};</script>
     <script src="./lego-audio.js"></script>
     <script src="./lego-ui.js"></script>
     <script src="./lego-pixel-world.js"></script>
     <script src="./lego-calc.js"></script>
     <script src="./main.js"></script>
+    <script src="./lego-ninjutsu.js"></script>
+    <script src="./lego-review.js"></script>
 </body>
 </html>

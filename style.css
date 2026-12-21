@@ -107,3 +107,30 @@ code { background: #14100B; color: #FDE68A; padding: 1px 5px; border-radius: 4px
 .quiz-guide-btn { background: #451A03; color: #FDE68A; border: 1.5px solid #D9B36C; border-radius: 6px; padding: 5px 10px; font-size: 0.76rem; font-weight: 900; cursor: pointer; }
 .quiz-guide-box { display: none; margin-top: 6px; background: #14100B; border-left: 4px solid #D9B36C; border-radius: 4px; padding: 6px 9px; font-size: 0.77rem; line-height: 1.5; color: #FEF3C7; }
 .quiz-guide-box.show { display: block; }
+
+/* === 10x Hero Banner Enhancement === */
+.hero-banner-wrap {
+    margin: 8px auto 10px auto;
+    max-width: 720px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(250, 204, 21, 0.6);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    background: #050814;
+}
+.hero-banner-img {
+    width: 100%;
+    max-height: 195px;
+    object-fit: cover;
+    display: block;
+}
+.hero-banner-wrap.clear-banner {
+    max-width: 560px;
+}
+.hero-banner-wrap.clear-banner .hero-banner-img {
+    max-height: 138px;
+}
+@media (max-width: 560px) {
+    .hero-banner-img { max-height: 150px; }
+    .hero-banner-wrap.clear-banner .hero-banner-img { max-height: 112px; }
+}
