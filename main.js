@@ -353,12 +353,18 @@ const quizDataRaw = [
     {
         title: 'Q1. 線形計画・資源最適化（兵糧12・金14）',
         text: '足軽(2,1,戦力4)・騎馬(3,4,戦力9)・鉄砲(1,3,戦力6) で、<code>兵糧≦12</code> かつ <code>金≦14</code> の最大戦力編成はどれか。',
-        svg: `<svg viewBox="0 0 380 110" width="100%" style="max-width:380px;" role="img" aria-label="Q1 実行可能領域">
-          <line x1="48" y1="90" x2="340" y2="90" stroke="#A8A29E" stroke-width="2"/><line x1="48" y1="12" x2="48" y2="90" stroke="#A8A29E" stroke-width="2"/>
-          <polygon points="48,90 48,22 175,44 260,90" fill="rgba(34,197,94,0.32)" stroke="#22C55E" stroke-width="2"/>
-          <text x="190" y="106" fill="#E7E5E4" font-size="10" text-anchor="middle">制約1: 2a+3b+c ≦ 12 ／ 制約2: a+4b+3c ≦ 14</text>
-          <text x="276" y="34" fill="#FDE68A" font-size="10">※頂点候補を比較</text>
-        </svg>`,
+        guideHint: '4つの選択肢すべてが「兵糧≦12・金≦14」を満たすか検算し、戦力の数字が一番大きい編成を選ぼう！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表1：兵種パラメータ ＆ 資源上限（兵糧≦12・金≦14）</div>
+        <table class="mock-tbl">
+            <thead><tr><th>兵種</th><th>兵糧消費</th><th>金消費</th><th>戦力</th></tr></thead>
+            <tbody>
+                <tr><td>足軽</td><td>2</td><td>1</td><td>4</td></tr>
+                <tr><td>騎馬</td><td>3</td><td>4</td><td>9</td></tr>
+                <tr><td>鉄砲</td><td>1</td><td>3</td><td>6</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['足軽3・騎馬1・鉄砲2（33）', '足軽4・騎馬0・鉄砲3（34）', '足軽5・騎馬0・鉄砲2（32）', '足軽2・騎馬2・鉄砲1（32）'],
         ans: 1,
         exp: '足軽4＋騎馬0＋鉄砲3 は兵糧 8+0+3=11≦12、金 4+0+9=13≦14 で戦力 16+0+18=34 が最大です。',
@@ -371,12 +377,17 @@ const quizDataRaw = [
     {
         title: 'Q2. 乱数変換の整数範囲（2025プレ共テ型）',
         text: '<code>0 ≦ r &lt; 1</code> の乱数 <code>r</code> に対し、<code>int(r × 10) + 1</code> で得られる整数の範囲はどれか。',
-        svg: `<svg viewBox="0 0 380 68" width="100%" style="max-width:380px;" role="img" aria-label="Q2 乱数数直線">
-          <line x1="30" y1="36" x2="350" y2="36" stroke="#38BDF8" stroke-width="3"/>
-          <circle cx="40" cy="36" r="5" fill="#22C55E"/><text x="40" y="56" fill="#86EFAC" font-size="10" text-anchor="middle">r=0 → ?</text>
-          <circle cx="340" cy="36" r="5" fill="none" stroke="#EF4444" stroke-width="2"/><text x="340" y="56" fill="#FCA5A5" font-size="10" text-anchor="middle">r→1未満</text>
-          <text x="190" y="20" fill="#FDE68A" font-size="11" font-weight="bold" text-anchor="middle">0 ≦ r×10 &lt; 10 を小数点以下切り捨て + 1</text>
-        </svg>`,
+        guideHint: '0≦r＜1 なので int(r×10) の最大は「9」！そこに +1 すると最小・最大はいくつになるかな？',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表2：<code>int(r × 10) + 1</code> の最小値・最大値チェック</div>
+        <table class="mock-tbl">
+            <thead><tr><th>r の状態</th><th>r × 10</th><th>int(r × 10)</th><th>+ 1 した後</th></tr></thead>
+            <tbody>
+                <tr><td>最小（r = 0）</td><td>0.0</td><td>0</td><td class="q-blank" data-reveal="1">［ ？ ］</td></tr>
+                <tr><td>最大直前（r = 0.999）</td><td>9.99</td><td>9</td><td class="q-blank" data-reveal="10">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['0以上10以下の整数になる', '1以上11以下の整数になる', '1以上10以下の整数になる', '1以上9以下の整数になる'],
         ans: 2,
         exp: 'int(r × 10) は 0〜9 の整数。それに +1 するので 1以上10以下（1〜10）の整数になります。',
@@ -389,11 +400,14 @@ const quizDataRaw = [
     {
         title: 'Q3. 徒歩行軍モデル計算（2026進研模試型）',
         text: '図のルートは18マスで構成され、1マス進むのに30秒かかる。信号待ちを除いた移動時間はいくらか。',
-        svg: `<svg viewBox="0 0 380 74" width="100%" style="max-width:380px;" role="img" aria-label="Q3 18マスルート">
-          ${Array.from({length: 12}).map((_, i) => `<rect x="${22 + i * 27}" y="22" width="24" height="24" fill="${i%3===0?'#B45309':'#3B2E1E'}" stroke="#D9B36C"/>`).join('')}
-          <text x="352" y="38" fill="#FDE68A" font-size="12" font-weight="bold">…計18</text>
-          <text x="190" y="64" fill="#E7E5E4" font-size="10" text-anchor="middle">1マス = 30秒 ／ 総マス数 = 18マス</text>
-        </svg>`,
+        guideHint: '総マス数 18 × 1マスの時間 30秒 を掛け算しよう！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表3：行軍ルート移動時間のモデル式</div>
+        <table class="mock-tbl">
+            <thead><tr><th>総マス数</th><th>1マスあたり時間</th><th>移動時間（合計）</th></tr></thead>
+            <tbody><tr><td>18マス</td><td>30秒 / マス</td><td class="q-blank" data-reveal="540秒">［ ？ ］</td></tr></tbody>
+        </table>
+    </div>`,
         opts: ['信号待ちを除き480秒になる', '信号待ちを除き540秒になる', '信号待ちを除き600秒になる', '信号待ちを除き720秒になる'],
         ans: 1,
         exp: '18マス × 30秒 = 540秒（9分）です。',
@@ -406,12 +420,22 @@ const quizDataRaw = [
     {
         title: 'Q4. 試行回数と相対度数の収束',
         text: '図のシミュレーション折れ線グラフから読み取れる、大数の法則の特徴として正しいものはどれか。',
-        svg: `<svg viewBox="0 0 380 90" width="100%" style="max-width:380px;" role="img" aria-label="Q4 収束グラフ">
-          <line x1="40" y1="74" x2="355" y2="74" stroke="#A8A29E" stroke-width="1.5"/>
-          <line x1="40" y1="38" x2="355" y2="38" stroke="#FACC15" stroke-width="1.5" stroke-dasharray="5 3"/>
-          <polyline points="40,68 85,18 135,56 195,30 265,42 350,38" fill="none" stroke="#22D3EE" stroke-width="2.5"/>
-          <text x="60" y="86" fill="#E7E5E4" font-size="9">10回</text><text x="195" y="86" fill="#E7E5E4" font-size="9">100回</text><text x="330" y="86" fill="#E7E5E4" font-size="9">1000回</text>
-        </svg>`,
+        guideHint: 'グラフを左から右へ追ってみよう！上下のブレ幅が小さくなって点線に近づいているよね。',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図4：試行回数の増加に伴う相対度数の安定化</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 112" role="img" aria-label="試行回数増加による大数の法則収束グラフ">
+                <rect x="0" y="0" width="560" height="112" rx="6" fill="#0B152B"/>
+                <line x1="46" y1="88" x2="528" y2="88" stroke="#475569" stroke-width="1.8"/>
+                <line x1="46" y1="48" x2="528" y2="48" stroke="#FACC15" stroke-width="1.8" stroke-dasharray="6 4"/>
+                <polyline points="50,80 120,16 190,72 260,30 330,60 400,44 470,50 524,48" fill="none" stroke="#22D3EE" stroke-width="2.6"/>
+                <text x="524" y="38" fill="#FEF08A" font-size="10.5" font-weight="bold" text-anchor="end">理論確率（点線）</text>
+                <text x="72" y="103" fill="#CBD5E1" font-size="10" text-anchor="middle">10回</text>
+                <text x="275" y="103" fill="#CBD5E1" font-size="10" text-anchor="middle">100回</text>
+                <text x="500" y="103" fill="#86EFAC" font-size="10" font-weight="bold" text-anchor="middle">1000回</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['試行が多いほど常に振れ幅が増える', '10回試行で必ず理論確率と一致する', '試行が多いほど理論確率に近づく', '試行回数は結果の安定に影響しない'],
         ans: 2,
         exp: '試行回数が増えるほど偶然の偏りが平均化され、相対度数は理論確率に近づいていきます。',
@@ -424,13 +448,23 @@ const quizDataRaw = [
     {
         title: 'Q5. モデル化と単純化の本質（2024進研模試型）',
         text: '図の循環プロセスにおいて、「モデル化」の説明として最も適切なものはどれか。',
-        svg: `<svg viewBox="0 0 380 72" width="100%" style="max-width:380px;" role="img" aria-label="Q5 モデル化循環">
-          <rect x="14" y="18" width="90" height="34" rx="6" fill="#5C4426" stroke="#D9B36C"/><text x="59" y="39" fill="#FFF" font-size="11" text-anchor="middle">現実事象</text>
-          <text x="120" y="40" fill="#FACC15" font-size="14">→</text>
-          <rect x="140" y="18" width="96" height="34" rx="6" fill="#1E3A5F" stroke="#38BDF8"/><text x="188" y="39" fill="#FFF" font-size="11" text-anchor="middle">モデル化</text>
-          <text x="252" y="40" fill="#FACC15" font-size="14">→</text>
-          <rect x="272" y="18" width="94" height="34" rx="6" fill="#14532D" stroke="#22C55E"/><text x="319" y="39" fill="#FFF" font-size="11" text-anchor="middle">検証・改善</text>
-        </svg>`,
+        guideHint: '「誤差ゼロ」「細部まで完全再現」はすべて罠！モデル化の本質である単純化を選ぼう。',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図5：モデル化と検証・改善の循環プロセス</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 94" role="img" aria-label="現実事象からモデル化・検証改善の循環図">
+                <rect x="0" y="0" width="560" height="94" rx="6" fill="#0B152B"/>
+                <rect x="24" y="24" width="136" height="44" rx="8" fill="#5C4426" stroke="#D9B36C" stroke-width="2"/>
+                <text x="92" y="51" fill="#FFF" font-size="13" font-weight="bold" text-anchor="middle">① 現実事象</text>
+                <text x="186" y="52" fill="#FACC15" font-size="20" text-anchor="middle">→</text>
+                <rect x="212" y="24" width="136" height="44" rx="8" fill="#1E3A5F" stroke="#38BDF8" stroke-width="2"/>
+                <text x="280" y="51" fill="#E0F2FE" font-size="13" font-weight="bold" text-anchor="middle">② モデル化</text>
+                <text x="374" y="52" fill="#FACC15" font-size="20" text-anchor="middle">→</text>
+                <rect x="400" y="24" width="136" height="44" rx="8" fill="#14532D" stroke="#22C55E" stroke-width="2"/>
+                <text x="468" y="51" fill="#DCFCE7" font-size="13" font-weight="bold" text-anchor="middle">③ 検証・改善</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['細部まで完全に再現しないと使えない', 'モデルと現実の間に誤差は発生しない', '重要な要素を抜き出して単純化する', '一度作ったら検証せずに運用を続ける'],
         ans: 2,
         exp: '現実の複雑な現象から本質的に重要な要素だけを取り出して単純化するのがモデル化です。',
@@ -443,13 +477,32 @@ const quizDataRaw = [
     {
         title: 'Q6. モンテカルロ法による円周率推定',
         text: '図のように1辺1の正方形内の四分円へ100点打ったところ、<strong>79点</strong>が円内に入った。円周率πの推定値はどれか。',
-        svg: `<svg viewBox="0 0 280 96" width="100%" style="max-width:280px;" role="img" aria-label="Q6 モンテカルロ散布図">
-          <rect x="20" y="10" width="76" height="76" fill="none" stroke="#D9B36C" stroke-width="2"/>
-          <path d="M 20 86 L 20 10 A 76 76 0 0 1 96 86 Z" fill="rgba(56,189,248,0.28)" stroke="#38BDF8" stroke-width="2"/>
-          <circle cx="38" cy="70" r="3" fill="#22C55E"/><circle cx="62" cy="50" r="3" fill="#22C55E"/><circle cx="88" cy="20" r="3" fill="#EF4444"/>
-          <text x="116" y="42" fill="#FDE68A" font-size="11" font-weight="bold">全100点中 79点が円内</text>
-          <text x="116" y="64" fill="#E7E5E4" font-size="10">π ≈ 4 × (円内 ÷ 全点数)</text>
-        </svg>`,
+        guideHint: '4 × 0.79 を計算してみよう！円周率 3.14 に一番近い値になるよ。',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図6：1辺1の正方形と四分円（面積 π/4）への打点実験</div>
+        <div class="mock-vis-dual">
+            <div class="mock-vis-svg-box">
+                <svg viewBox="0 0 240 120" role="img" aria-label="モンテカルロ法の四分円打点図">
+                    <rect x="0" y="0" width="240" height="120" rx="6" fill="#0B152B"/>
+                    <rect x="70" y="10" width="100" height="100" fill="none" stroke="#D9B36C" stroke-width="2"/>
+                    <path d="M 70 110 L 70 10 A 100 100 0 0 1 170 110 Z" fill="rgba(56,189,248,0.28)" stroke="#38BDF8" stroke-width="2"/>
+                    <circle cx="96" cy="86" r="4" fill="#22C55E"/><circle cx="122" cy="60" r="4" fill="#22C55E"/>
+                    <circle cx="145" cy="90" r="4" fill="#22C55E"/><circle cx="158" cy="24" r="4" fill="#EF4444"/>
+                </svg>
+            </div>
+            <div class="mock-tbl-box">
+                <div class="mock-tbl-head">実験データと推定式</div>
+                <table class="mock-tbl">
+                    <tbody>
+                        <tr><th>全打点数</th><td>100 点</td></tr>
+                        <tr><th>円内点数</th><td>79 点</td></tr>
+                        <tr><th>式</th><td><code>4 × (79 ÷ 100)</code></td></tr>
+                        <tr><th>推定値</th><td class="q-blank" data-reveal="3.16">［ ？ ］</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>`,
         opts: ['円周率の推定値は約2.36である', '円周率の推定値は約2.79である', '円周率の推定値は約3.16である', '円周率の推定値は約3.95である'],
         ans: 2,
         exp: '4 × (79 ÷ 100) = 3.16 となります。打点数を増やすとさらに 3.14 に近づきます。',
